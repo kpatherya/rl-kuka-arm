@@ -1,0 +1,13 @@
+numpy>=1.24
+pandas>=2.0
+matplotlib>=3.7
+pillow>=9.5
+torch>=2.0
+torchvision>=0.15
+gym==0.21.0
+pybullet>=3.2.5
+pybullet-envs>=0.0.6
+tensorboardX>=2.6
+stable-baselines3>=1.8
+scipy>=1.10
+opencv-python>=4.8
