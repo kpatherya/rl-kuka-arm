@@ -32,6 +32,7 @@ import pybullet as p
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 write_to = os.path.join(root, 'results', 'a2c')
+os.makedirs(write_to, exist_ok=True)
 
 resize = T.Compose([T.ToPILImage(),
                     T.Resize(40, interpolation=Image.BICUBIC),
@@ -310,7 +311,7 @@ if not os.path.exists(log_file):
         writer = csv.writer(file)
         writer.writerow(["Episode", "Epoch", "Mean Episode Length", "Entropy", "Value Error", "Gradient Norm", "Clip Loss", "Value Loss", "Action Mean", "Action Std"])
 
-def log_metrics(episode, episode_length, entropy, value_error, gradient_norm, 
+def log_metrics(episode, epoch, episode_length, entropy, value_error, gradient_norm, 
                 clip_loss, value_loss, action_mean, action_std):
     # Write metrics to CSV log
     with open(log_file, mode='a', newline='') as file:
@@ -470,7 +471,8 @@ discount = 0.993
 epsilon = 0.07
 beta = .01
 opt_epoch = 10
-season = 1000000
+# SEASONS caps training for quick checks; default matches the original run.
+season = int(os.environ.get('SEASONS', 1000000))
 batch_size = 128
 tmax = 1000//num_agents#env episode steps
 save_scores = []
