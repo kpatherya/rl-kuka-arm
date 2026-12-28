@@ -35,6 +35,11 @@ try:
 except Exception as e:
     print(f"Error creating SummaryWriter: {e}")
 
+SEED = int(os.environ.get('SEED', 0))
+random.seed(SEED)
+np.random.seed(SEED)
+torch.manual_seed(SEED)
+
 env = KukaDiverseObjectEnv(renders=False, isDiscrete=True, removeHeightHack=False, maxSteps=20)
 env.cid = p.connect(p.DIRECT)
 
@@ -218,7 +223,8 @@ os.makedirs(mod_dir, exist_ok=True)
 
 PATH = os.path.join(mod_dir, 'kuka_policy_dqn.pth')
 
-num_episodes = 10000000
+# NUM_EPISODES caps training for quick checks; default matches the original run.
+num_episodes = int(os.environ.get('NUM_EPISODES', 10000000))
 writer = SummaryWriter(log_dir=log_dir)
 total_rewards = []
 ten_rewards = 0
