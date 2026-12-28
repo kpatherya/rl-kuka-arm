@@ -1,13 +1,15 @@
-numpy>=1.24
-pandas>=2.0
-matplotlib>=3.7
-pillow>=9.5
-torch>=2.0
-torchvision>=0.15
+# Verified on Python 3.10 (CPU). gym 0.21.0 must be installed first; see README.
 gym==0.21.0
-pybullet>=3.2.5
-pybullet-envs>=0.0.6
-tensorboardX>=2.6
-stable-baselines3>=1.8
-scipy>=1.10
-opencv-python>=4.8
+matplotlib==3.10.9
+numpy==2.2.6
+opencv-python==5.1.0.95
+pandas==2.3.3
+pillow==12.3.0
+pybullet==3.2.7
+scipy==1.15.3
+# pybullet_envs imports pkg_resources, which setuptools 81+ removed
+setuptools==80.9.0
+stable-baselines3==2.9.2
+tensorboardX==2.6.5
+torch==2.14.1
+torchvision==0.29.2
