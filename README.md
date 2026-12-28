@@ -1,71 +1,104 @@
-# Mastering Robotic Arm Manipulation with Deep Reinforcement Learning
+# rl-kuka-arm
 
-This repository studies robotic arm manipulation in PyBullet using four RL
-families: A2C, DQN, PPO, and SAC. The objective is to compare sample
-efficiency, stability, and task completion behavior in a Kuka grasping
-environment.
-
-Project metadata: [CONTRIBUTING.md](CONTRIBUTING.md) · [CITATION.cff](CITATION.cff) · [LICENSE](LICENSE)
+Deep reinforcement learning for robotic grasping in PyBullet. The repository
+compares four algorithm families (A2C, DQN, PPO, SAC) on the PyBullet
+`KukaDiverseObjectEnv` grasping task, looking at sample efficiency, training
+stability and task completion. The project builds on
+[mahyaret/kuka_rl](https://github.com/mahyaret/kuka_rl/tree/master).
 
 ![kuka-arm](kuka_grasp.gif)
 
-## Environment Summary
+Environment summary:
 
-- simulator: PyBullet Kuka diverse object environment
-- observations: image-based state (RGB frames)
-- action space: arm-motion control actions
-- reward signal: sparse grasp/lift objective
+- simulator: PyBullet `KukaDiverseObjectEnv` (random objects in a tray)
+- observations: RGB camera frames (48 x 48 x 3)
+- actions: discrete arm motions (DQN) or a 5-D continuous action (A2C)
+- reward: sparse, 1 for a successful grasp and lift, else 0; episodes are 20 steps
 
-## Repository Layout
+## Install
 
-- `code/dqn/`: DQN implementation and experiments
-- `code/a2c/`: A2C implementation and parallel training experiments
-- `code/sac/`: SAC implementation and tests
-- `code/ppo/`: PPO notebooks and experiments
-- `results/`: generated training artifacts
-- `_archive/` and `graveyard/`: historical experiments
-
-## Quick Start
+Verified on Linux with Python 3.10, CPU only. `gym==0.21.0` has packaging
+metadata that current pip and setuptools reject, so it is installed first
+with older build tools:
 
 ```bash
-python3 -m venv .venv
+python3.10 -m venv .venv
 source .venv/bin/activate
+pip install "pip==24.0" "setuptools==65.5.0" "wheel==0.38.4"
+pip install --no-build-isolation gym==0.21.0
 pip install -r requirements.txt
 ```
 
-Run one representative training script:
+`requirements.txt` pins the versions that were tested. It also pins
+`setuptools==80.9.0`, because `pybullet_envs` imports `pkg_resources`, which
+setuptools 81 removed.
+
+## Minimal run
+
+DQN, three episodes (about 10 seconds on CPU):
 
 ```bash
-python code/dqn/kuka_dqn.py
+NUM_EPISODES=3 python code/dqn/kuka_dqn.py
 ```
 
-Alternative entry points:
+Expected output ends with `Average Score: ...` and `Elapsed time: ...`.
+TensorBoard logs go to `code/dqn/runs/`.
+
+A2C with 8 parallel environments, two training seasons (about 4 minutes on a
+4-core CPU):
 
 ```bash
-python code/a2c/test_a2c.py
-python code/sac/kuka_sac_test.py
+SEASONS=2 python code/a2c/test_a2c.py
 ```
 
-## Reproducibility Notes
+Expected output ends with `Average Score: ...`. A CSV log and a checkpoint are
+written to `code/results/a2c/`. The script starts `2 x CPU count` environment
+processes.
 
-- Results can vary across hardware, CUDA versions, and PyBullet/Gym versions.
-- Use a pinned virtual environment and record package versions for comparisons.
-- Most PPO/A2C/SAC experiments were also explored in notebooks under `ppo/`,
-  `a2c/`, `sac/`, and `_archive/`.
+## Reproducing results
 
-## Research Direction
+- DQN: `python code/dqn/kuka_dqn.py` trains until the 100-episode success
+  rate exceeds 50 percent (the episode cap defaults to 10 million). `SEED`
+  sets the random seed (default 0). The best model is saved to
+  `code/dqn/models/kuka_policy_dqn.pth`.
+- A2C: `python code/a2c/test_a2c.py` trains for up to 1,000,000 seasons or
+  until the mean score exceeds 50. The policy network is seeded; the
+  environments and action noise are not.
+- PPO: notebooks only, in `code/ppo/` and `ppo/`. Not run in this check.
+- SAC: `code/sac/kuka_sac_test.py` does not run as written. Its networks are
+  MLPs that expect a flat vector, but the environment returns images, and the
+  default replay buffer (1M image transitions) needs about 100 GB of RAM.
+  The notebooks in `sac/` and `code/sac/pendulum_sac.ipynb` were not run.
 
-Ongoing analysis focuses on:
+Not verified: full-length training runs, GPU runs, the notebooks, and the
+saved checkpoints (`*.pt`) in `a2c/`, `dqn/` and `ppo/`. Results can vary
+across hardware, CUDA, PyBullet and Gym versions.
 
-- sample-efficiency tradeoffs across algorithms
-- policy stability across random seeds
-- robustness to object variation and perturbations
-- comparative training cost and convergence behavior
+## Repository layout
+
+```
+code/dqn/     DQN script, notebook and notes (dqn_description.md)
+code/a2c/     A2C script with parallel environments, notebook and notes
+code/ppo/     PPO notebooks, a saved policy and notes
+code/sac/     SAC script (see above), Pendulum SAC notebook and notes
+a2c/ dqn/ ppo/ sac/   later notebook versions with their CSV logs and checkpoints
+results/      figures
+_archive/ graveyard/  earlier experiments (Franka Panda, pick and place, URDFs)
+```
 
 ## References
 
-- [Project inspiration](https://github.com/mahyaret/kuka_rl/tree/master)
-- [A2C/A3C paper](https://arxiv.org/abs/1602.01783)
-- [DQN paper](https://arxiv.org/abs/1312.5602)
-- [SAC paper](https://arxiv.org/abs/1801.01290)
-- [PPO paper](https://arxiv.org/abs/1707.06347)
+- [Project inspiration: mahyaret/kuka_rl](https://github.com/mahyaret/kuka_rl/tree/master)
+- [A2C/A3C](https://arxiv.org/abs/1602.01783)
+- [DQN](https://arxiv.org/abs/1312.5602)
+- [SAC](https://arxiv.org/abs/1801.01290)
+- [PPO](https://arxiv.org/abs/1707.06347)
+
+## Citation
+
+See [CITATION.cff](CITATION.cff). Contribution notes are in
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
