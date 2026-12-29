@@ -5,3 +5,8 @@ __pycache__/
 venv/
 .env
 .DS_Store
+
+# Training outputs
+runs/
+code/*/models/
+code/results/
